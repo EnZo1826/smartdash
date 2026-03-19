@@ -1,0 +1,416 @@
+/* ============================================================
+   SmartDash — widgets.css
+   All dashboard widget styles
+   ============================================================ */
+
+/* ============================================================
+   DASHBOARD TOOLBAR
+   ============================================================ */
+.dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-base);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 50;
+}
+
+.dashboard-toolbar::-webkit-scrollbar { display: none; }
+
+.time-preset {
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-data);
+  color: var(--txt-dim);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: all var(--anim);
+  cursor: pointer;
+  user-select: none;
+}
+
+.time-preset:hover  { border-color: var(--border-hi); color: var(--txt-base); }
+.time-preset.active {
+  background: rgba(0,200,255,0.10);
+  color: var(--blue);
+  border-color: rgba(0,200,255,0.30);
+}
+
+.refresh-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--txt-dim);
+  font-family: var(--font-data);
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,229,160,0.4); }
+  50%       { opacity: 0.8; box-shadow: 0 0 0 6px rgba(0,229,160,0); }
+}
+
+/* ============================================================
+   WIDGET GRID
+   ============================================================ */
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+
+/* Span helpers */
+.widget-full { grid-column: 1 / -1; }
+.widget-half { grid-column: span 1; }
+.widget-third{ grid-column: span 1; }
+
+@media (min-width: 640px) {
+  .widget-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+
+@media (min-width: 900px) {
+  .widget-grid { grid-template-columns: repeat(4, 1fr); padding: 16px; }
+  .widget-third{ grid-column: span 1; }
+}
+
+@media (min-width: 1280px) {
+  .widget-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+}
+
+/* ============================================================
+   WIDGET BASE
+   ============================================================ */
+.widget {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  position: relative;
+  transition: border-color var(--anim);
+}
+
+.widget:hover { border-color: var(--border-mid); }
+
+.widget-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 0;
+  gap: 8px;
+}
+
+.widget-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+}
+
+.widget-menu-btn {
+  opacity: 0;
+  color: var(--txt-dim);
+  transition: opacity var(--anim);
+}
+
+.widget:hover .widget-menu-btn { opacity: 1; }
+
+.widget-body { padding: 10px 12px; }
+
+/* ============================================================
+   STAT CARD WIDGET
+   ============================================================ */
+.stat-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+}
+
+.stat-card__value {
+  font-family: var(--font-data);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--txt-hi);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.stat-card__unit {
+  font-size: 14px;
+  color: var(--txt-dim);
+  margin-left: 2px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.stat-card__delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-data);
+}
+
+.delta-up   { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-flat { color: var(--txt-dim); }
+
+.stat-card__sparkline {
+  height: 40px;
+  margin: 0 -14px -14px;
+  position: relative;
+}
+
+/* ============================================================
+   CHART WIDGET
+   ============================================================ */
+.chart-widget { padding-bottom: 12px; }
+
+.chart-container {
+  position: relative;
+  height: 160px;
+  padding: 8px 12px 0;
+}
+
+.chart-container--sm { height: 130px; }
+.chart-container--md { height: 160px; }
+.chart-container--lg { height: 200px; }
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 8px;
+  flex-wrap: wrap;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--txt-dim);
+  cursor: pointer;
+}
+
+.chart-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   GAUGE WIDGET
+   ============================================================ */
+.gauge-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 16px 14px;
+  gap: 4px;
+}
+
+.gauge-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+  text-align: center;
+}
+
+.gauge-container {
+  position: relative;
+  width: 100%;
+  max-width: 160px;
+  height: 90px;
+}
+
+.gauge-value-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  text-align: center;
+  padding-bottom: 4px;
+}
+
+.gauge-val  { font-family: var(--font-data); font-size: 22px; color: var(--txt-hi); }
+.gauge-unit { font-size: 11px; color: var(--txt-dim); margin-left: 2px; }
+
+/* ============================================================
+   STATUS GRID WIDGET
+   ============================================================ */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 12px 14px;
+}
+
+@media (min-width: 480px) {
+  .status-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  text-align: center;
+  transition: background var(--anim);
+}
+
+.status-item:hover { background: var(--bg-hover); }
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot.ok      { background: var(--green);   box-shadow: 0 0 8px rgba(0,229,160,0.5); }
+.status-dot.warn    { background: var(--amber);   box-shadow: 0 0 8px rgba(255,176,32,0.5); }
+.status-dot.err     { background: var(--red);     box-shadow: 0 0 8px rgba(255,69,96,0.5); }
+.status-dot.offline { background: var(--txt-dim); box-shadow: none; }
+
+.status-name {
+  font-size: 10px;
+  color: var(--txt-dim);
+  font-weight: 600;
+  font-family: var(--font-data);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ============================================================
+   ALERT LIST WIDGET
+   ============================================================ */
+.alert-list { }
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--anim);
+  cursor: pointer;
+}
+
+.alert-item:last-child { border-bottom: none; }
+.alert-item:hover      { background: var(--bg-elevated); }
+
+.alert-icon    { flex-shrink: 0; margin-top: 1px; }
+.alert-text    { flex: 1; min-width: 0; }
+.alert-name    { font-size: 12px; font-weight: 600; color: var(--txt-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert-msg     { font-size: 11px; color: var(--txt-dim); margin-top: 1px; }
+.alert-time    { font-size: 10px; color: var(--txt-dim); font-family: var(--font-data); flex-shrink: 0; margin-top: 1px; }
+
+/* ============================================================
+   PROGRESS WIDGET
+   ============================================================ */
+.progress-widget {
+  padding: 14px;
+}
+
+.progress-widget__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+}
+
+.progress-widget__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.progress-widget__value {
+  font-family: var(--font-data);
+  font-size: 24px;
+  color: var(--txt-hi);
+}
+
+.progress-widget__unit { font-size: 12px; color: var(--txt-dim); }
+
+/* ============================================================
+   TEXT / MARKDOWN WIDGET
+   ============================================================ */
+.text-widget {
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--txt-base);
+}
+
+.text-widget h3 { color: var(--txt-hi); font-size: 14px; margin-bottom: 6px; }
+.text-widget p  { margin-bottom: 8px; }
+.text-widget p:last-child { margin-bottom: 0; }
+.text-widget code { font-family: var(--font-data); font-size: 11px; color: var(--blue); background: rgba(0,200,255,0.08); padding: 2px 5px; border-radius: 4px; }
+
+/* ============================================================
+   HEATMAP WIDGET
+   ============================================================ */
+.heatmap-grid {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 14px;
+}
+
+.heatmap-cell {
+  height: 16px;
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  transition: background var(--anim);
+  cursor: pointer;
+}
+
+/* ============================================================
+   SPARKLINE CANVAS (in stat cards)
+   ============================================================ */
+.sparkline-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

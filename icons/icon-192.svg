@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f1c"/>
+      <stop offset="100%" stop-color="#060a12"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00c8ff"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+
+  <!-- Grid lines (subtle) -->
+  <line x1="0" y1="48" x2="192" y2="48" stroke="#1c2a40" stroke-width="0.5"/>
+  <line x1="0" y1="96" x2="192" y2="96" stroke="#1c2a40" stroke-width="0.5"/>
+  <line x1="0" y1="144" x2="192" y2="144" stroke="#1c2a40" stroke-width="0.5"/>
+  <line x1="48" y1="0" x2="48" y2="192" stroke="#1c2a40" stroke-width="0.5"/>
+  <line x1="96" y1="0" x2="96" y2="192" stroke="#1c2a40" stroke-width="0.5"/>
+  <line x1="144" y1="0" x2="144" y2="192" stroke="#1c2a40" stroke-width="0.5"/>
+
+  <!-- Glow aura -->
+  <path d="M 44 136 L 76 88 L 108 112 L 148 56" stroke="#00c8ff" stroke-width="16" fill="none"
+        stroke-linecap="round" stroke-linejoin="round" opacity="0.15" filter="url(#blur)"/>
+
+  <!-- Main chart line -->
+  <path d="M 44 136 L 76 88 L 108 112 L 148 56" stroke="url(#glow)" stroke-width="9"
+        fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Data points -->
+  <circle cx="44"  cy="136" r="7" fill="#00c8ff" opacity="0.8"/>
+  <circle cx="76"  cy="88"  r="7" fill="#00c8ff"/>
+  <circle cx="108" cy="112" r="7" fill="#00c8ff" opacity="0.8"/>
+  <circle cx="148" cy="56"  r="9" fill="#00c8ff"/>
+
+  <!-- Endpoint pulse ring -->
+  <circle cx="148" cy="56" r="15" stroke="#00c8ff" stroke-width="2" fill="none" opacity="0.4"/>
+</svg>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#060a12"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="SmartDash"/>
+  <meta name="description" content="Mobile-first enterprise analytics and monitoring platform"/>
+  <meta name="application-name" content="SmartDash"/>
+
+  <title>SmartDash</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json"/>
+
+  <!-- Apple touch icon -->
+  <link rel="apple-touch-icon" href="icons/icon-192.svg"/>
+
+  <!-- Preconnect for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&family=Share+Tech+Mono&family=Orbitron:wght@500;700&display=swap" rel="stylesheet"/>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/widgets.css"/>
+
+  <!-- External libs (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js" defer></script>
+</head>
+<body>
+
+<!-- ============================================================
+     APP SHELL
+     ============================================================ -->
+<div id="app">
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <div id="page-login" style="display:none">
+    <div class="login-bg"></div>
+    <div class="login-grid"></div>
+    <div class="login-box">
+      <div class="login-card">
+
+        <div class="login-logo">
+          <div class="login-logo-mark">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <path d="M5 22L12 12L18 17L27 7" stroke="#000" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="27" cy="7" r="2.5" fill="#000"/>
+            </svg>
+          </div>
+          <div class="login-brand">SMARTDASH</div>
+          <div class="login-tagline">ENTERPRISE ANALYTICS PLATFORM</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input id="login-email" type="email" class="form-control"
+                 placeholder="admin@company.com" value="admin@company.com" autocomplete="email"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-pass">Password</label>
+          <input id="login-pass" type="password" class="form-control"
+                 placeholder="••••••••" value="password" autocomplete="current-password"/>
+        </div>
+
+        <button class="login-btn" id="login-btn">AUTHENTICATE</button>
+
+        <div class="login-demo-link">
+          Demo mode —
+          <span onclick="App.login()">skip authentication →</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== OFFLINE BANNER ===================== -->
+  <div class="offline-banner" id="offline-banner">
+    ⚠ OFFLINE MODE — Displaying cached data
+  </div>
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar" id="topbar">
+
+    <!-- Mobile menu button (hidden on desktop) -->
+    <button class="icon-btn" id="menu-btn" title="Menu" style="display:none">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="4"    width="14" height="1.5" rx="0.75" fill="currentColor"/>
+        <rect x="2" y="8.25" width="14" height="1.5" rx="0.75" fill="currentColor"/>
+        <rect x="2" y="12.5" width="9"  height="1.5" rx="0.75" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <div class="topbar__logo">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M3 15L8 8L13 12L18 5" stroke="var(--blue)" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="18" cy="5" r="2" fill="var(--blue)"/>
+      </svg>
+      SmartDash
+    </div>
+
+    <!-- Current workspace / page name -->
+    <div class="topbar__workspace" id="workspace-name">All Dashboards</div>
+
+    <!-- Right actions -->
+    <div class="topbar__actions">
+      <button class="icon-btn" id="refresh-btn" title="Refresh data">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M13 7.5a5.5 5.5 0 1 1-1.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M11.6 2v3.5H8"                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="alert-topbar-btn" title="Alerts" onclick="App.navigate('alerts')">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M7.5 2a4 4 0 0 1 4 4c0 3 1 4 1 4h-10s1-1 1-4a4 4 0 0 1 4-4z"
+                stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6 12.5a1.5 1.5 0 0 0 3 0"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="badge"></span>
+      </button>
+
+      <button class="icon-btn" title="Profile / Settings" onclick="App.navigate('settings')">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <circle cx="7.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M2 13c0-2.5 2.5-4 5.5-4s5.5 1.5 5.5 4"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <nav class="sidebar" id="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Workspaces</div>
+
+      <div class="sidebar-link active" data-nav="home">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <rect x="1.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="8.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="1.5" y="8.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="8.5" y="8.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        All Dashboards
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Access</div>
+
+      <div class="sidebar-link" data-nav="dashboard" data-dash-id="ops" onclick="App.navigate('dashboard',{id:'ops'})">
+        <span style="font-size:14px">⚙️</span> Operations
+      </div>
+      <div class="sidebar-link" data-nav="dashboard" data-dash-id="iot" onclick="App.navigate('dashboard',{id:'iot'})">
+        <span style="font-size:14px">📡</span> Industrial IoT
+      </div>
+      <div class="sidebar-link" data-nav="dashboard" data-dash-id="energy" onclick="App.navigate('dashboard',{id:'energy'})">
+        <span style="font-size:14px">⚡</span> Energy
+      </div>
+      <div class="sidebar-link" data-nav="dashboard" data-dash-id="sales" onclick="App.navigate('dashboard',{id:'sales'})">
+        <span style="font-size:14px">📈</span> Sales KPI
+      </div>
+      <div class="sidebar-link" data-nav="dashboard" data-dash-id="server" onclick="App.navigate('dashboard',{id:'server'})">
+        <span style="font-size:14px">🖥️</span> Server Health
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:8px">
+      <div class="sidebar-label">Monitoring</div>
+
+      <div class="sidebar-link" data-nav="alerts">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M7.5 2a4 4 0 0 1 4 4c0 3 1 4 1 4h-10s1-1 1-4a4 4 0 0 1 4-4z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6 12.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Alerts
+        <span class="chip chip-red" style="margin-left:auto;padding:1px 7px;font-size:9px">3</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Configuration</div>
+
+      <div class="sidebar-link" data-nav="datasources">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <ellipse cx="7.5" cy="4" rx="4.5" ry="1.8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M3 4v3.5c0 1 2 1.8 4.5 1.8S12 8.5 12 7.5V4" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M3 7.5V11c0 1 2 1.8 4.5 1.8S12 12 12 11V7.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Data Sources
+      </div>
+
+      <div class="sidebar-link" data-nav="users">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <circle cx="5.5" cy="4.5" r="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M1 13c0-2 2-3 4.5-3s4.5 1 4.5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="4.5" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 10c1.2.3 3 1 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Users & Roles
+      </div>
+
+      <div class="sidebar-link" data-nav="settings">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <circle cx="7.5" cy="7.5" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7.5 1.5v1M7.5 12.5v1M1.5 7.5h1M12.5 7.5h1M3.4 3.4l.7.7M10.9 10.9l.7.7M3.4 11.6l.7-.7M10.9 4.1l.7-.7"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Settings
+      </div>
+    </div>
+
+    <!-- Sidebar footer — session info -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebar-username">Loading...</div>
+      <div class="sidebar-user-role">Super Admin · SmartDash</div>
+    </div>
+
+  </nav><!-- /sidebar -->
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="main-content" id="main-content">
+
+    <!-- ========== HOME — Dashboard List ========== -->
+    <div class="page" id="page-home">
+
+      <div class="page-hd">
+        <div class="page-title">Dashboards</div>
+        <div class="page-subtitle">Select a workspace to monitor</div>
+      </div>
+
+      <!-- PWA Install Banner -->
+      <div class="install-banner" id="install-banner">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="10" fill="rgba(0,200,255,0.1)"/>
+          <path d="M18 8v14M12 18l6 6 6-6" stroke="var(--blue)" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="install-banner-text">
+          <strong>Install SmartDash</strong>
+          <span>Add to home screen for the full native experience</span>
+        </div>
+        <button class="btn btn-primary btn-sm" id="install-btn">Install</button>
+        <button class="icon-btn" id="install-dismiss" style="font-size:16px;flex-shrink:0">✕</button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar" style="margin:16px">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9.5 9.5L12.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input id="db-search" type="search" placeholder="Search dashboards..." autocomplete="off"/>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="overflow-x-scroll" style="padding:0 16px 12px">
+        <div style="display:flex;gap:8px;width:max-content">
+          <div class="chip chip-blue pointer">All</div>
+          <div class="chip chip-dim pointer">⭐ Favorites</div>
+          <div class="chip chip-dim pointer">Industrial</div>
+          <div class="chip chip-dim pointer">Business</div>
+          <div class="chip chip-dim pointer">IT / Infra</div>
+          <div class="chip chip-dim pointer">Energy</div>
+        </div>
+      </div>
+
+      <!-- Dashboard grid -->
+      <div class="db-grid" id="dashboard-grid"></div>
+
+    </div><!-- /page-home -->
+
+
+    <!-- ========== DASHBOARD VIEWER ========== -->
+    <div class="page" id="page-dashboard">
+
+      <!-- Toolbar: time range + live indicator -->
+      <div class="dashboard-toolbar" id="dashboard-toolbar">
+        <div class="time-preset active" data-range="1h">1H</div>
+        <div class="time-preset" data-range="3h">3H</div>
+        <div class="time-preset" data-range="6h">6H</div>
+        <div class="time-preset" data-range="24h">24H</div>
+        <div class="time-preset" data-range="7d">7D</div>
+        <div class="time-preset" data-range="30d">30D</div>
+        <div class="refresh-indicator">
+          <div class="pulse-dot"></div>
+          <span id="last-update-time">Live</span>
+        </div>
+      </div>
+
+      <!-- Widget grid (populated by JS) -->
+      <div class="widget-grid" id="widget-grid"></div>
+
+    </div><!-- /page-dashboard -->
+
+
+    <!-- ========== DATA SOURCES ========== -->
+    <div class="page" id="page-datasources">
+
+      <div class="page-hd">
+        <div class="page-title">Data Sources</div>
+        <div class="page-subtitle">Manage connections and integrations</div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 0">
+        <button class="btn btn-ghost btn-sm">Test All</button>
+        <button class="btn btn-primary btn-sm" onclick="App.showAddDSModal()">+ Add Source</button>
+      </div>
+
+      <!-- DS summary chips -->
+      <div style="display:flex;gap:10px;padding:12px 16px">
+        <div class="chip chip-green">6 Connected</div>
+        <div class="chip chip-amber">1 Degraded</div>
+        <div class="chip chip-red">1 Offline</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px 80px" id="ds-list"></div>
+
+    </div><!-- /page-datasources -->
+
+
+    <!-- ========== ALERTS ========== -->
+    <div class="page" id="page-alerts">
+
+      <div class="page-hd">
+        <div class="page-title">Alerts</div>
+        <div class="page-subtitle">Active rules, incidents and history</div>
+      </div>
+
+      <!-- Alert summary -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px">
+
+        <div style="background:rgba(255,69,96,0.08);border:1px solid rgba(255,69,96,0.2);
+                    border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-family:var(--font-data);font-size:30px;color:var(--red);line-height:1"
+               id="alerts-critical-count">3</div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+                      color:var(--red);margin-top:4px">Critical</div>
+        </div>
+
+        <div style="background:rgba(255,176,32,0.08);border:1px solid rgba(255,176,32,0.2);
+                    border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-family:var(--font-data);font-size:30px;color:var(--amber);line-height:1"
+               id="alerts-warning-count">4</div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+                      color:var(--amber);margin-top:4px">Warning</div>
+        </div>
+
+        <div style="background:rgba(0,200,255,0.06);border:1px solid rgba(0,200,255,0.15);
+                    border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-family:var(--font-data);font-size:30px;color:var(--blue);line-height:1"
+               id="alerts-info-count">3</div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+                      color:var(--blue);margin-top:4px">Info</div>
+        </div>
+
+      </div>
+
+      <!-- Ack all button -->
+      <div style="display:flex;justify-content:flex-end;padding:0 16px 8px">
+        <button class="btn btn-ghost btn-sm">Acknowledge All</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px 80px"
+           id="alerts-list-page"></div>
+
+    </div><!-- /page-alerts -->
+
+
+    <!-- ========== USERS ========== -->
+    <div class="page" id="page-users">
+
+      <div class="page-hd">
+        <div class="page-title">Users & Roles</div>
+        <div class="page-subtitle">Access control and permissions</div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 0">
+        <button class="btn btn-ghost btn-sm">Import</button>
+        <button class="btn btn-primary btn-sm">+ Invite User</button>
+      </div>
+
+      <!-- Role legend -->
+      <div style="display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap">
+        <span class="role-badge role-superadmin">Super Admin</span>
+        <span class="role-badge role-editor">Editor</span>
+        <span class="role-badge role-viewer">Viewer</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px 80px"
+           id="users-list"></div>
+
+    </div><!-- /page-users -->
+
+
+    <!-- ========== SETTINGS ========== -->
+    <div class="page" id="page-settings">
+
+      <div class="page-hd">
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Platform and account preferences</div>
+      </div>
+
+      <div style="padding:16px;display:flex;flex-direction:column;gap:20px">
+
+        <!-- Profile -->
+        <div>
+          <div class="section-title" style="padding:0;margin-bottom:10px">Profile</div>
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="user-avatar"
+                   style="background:linear-gradient(135deg,var(--blue),var(--cyan));
+                          color:#000;font-size:18px;width:48px;height:48px;flex-shrink:0">A</div>
+              <div class="settings-item-info">
+                <div class="settings-item-label" id="settings-username">Admin User</div>
+                <div class="settings-item-desc"  id="settings-email">admin@company.com</div>
+              </div>
+              <button class="btn btn-ghost btn-sm">Edit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div>
+          <div class="section-title" style="padding:0;margin-bottom:10px">Appearance</div>
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Dark Mode</div>
+                <div class="settings-item-desc">Industrial dark theme</div>
+              </div>
+              <div class="toggle on" id="dark-mode-toggle"
+                   onclick="App.toggleTheme(this)"></div>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Compact View</div>
+                <div class="settings-item-desc">Reduce padding and spacing</div>
+              </div>
+              <div class="toggle settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Animations</div>
+                <div class="settings-item-desc">Enable transitions and effects</div>
+              </div>
+              <div class="toggle on settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div>
+          <div class="section-title" style="padding:0;margin-bottom:10px">Notifications</div>
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Push Notifications</div>
+                <div class="settings-item-desc">Background alerts via PWA</div>
+              </div>
+              <div class="toggle settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Critical Alerts Only</div>
+                <div class="settings-item-desc">Suppress info and warning notifications</div>
+              </div>
+              <div class="toggle on settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data -->
+        <div>
+          <div class="section-title" style="padding:0;margin-bottom:10px">Data & Sync</div>
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Auto Refresh Interval</div>
+                <div class="settings-item-desc">How often dashboards update</div>
+              </div>
+              <select class="form-control form-select"
+                      style="width:auto;padding:7px 32px 7px 10px;font-size:12px">
+                <option>10s</option>
+                <option>30s</option>
+                <option selected>1m</option>
+                <option>5m</option>
+                <option>Off</option>
+              </select>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Offline Cache</div>
+                <div class="settings-item-desc">Store dashboard data locally</div>
+              </div>
+              <div class="toggle on settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Clear Cache</div>
+                <div class="settings-item-desc">Remove all locally stored data</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="DB.clearAll().then(()=>Toast.show('Cache cleared','amber'))">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <div>
+          <div class="section-title" style="padding:0;margin-bottom:10px">Security</div>
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Session Timeout</div>
+                <div class="settings-item-desc">Auto sign-out after inactivity</div>
+              </div>
+              <select class="form-control form-select"
+                      style="width:auto;padding:7px 32px 7px 10px;font-size:12px">
+                <option>1h</option>
+                <option selected>4h</option>
+                <option>8h</option>
+                <option>Never</option>
+              </select>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-label">Audit Logging</div>
+                <div class="settings-item-desc">Log all user actions and changes</div>
+              </div>
+              <div class="toggle on settings-toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div style="padding:16px;text-align:center">
+          <button class="btn btn-danger" onclick="App.logout()">Sign Out</button>
+          <div style="font-size:11px;color:var(--txt-dim);margin-top:16px;
+                      font-family:var(--font-data);line-height:1.8">
+            <div>SmartDash v2.0.0</div>
+            <div>Build 20250319 · Chart.js 4.4.0 · Dexie 3.2.4</div>
+            <div style="margin-top:4px;color:var(--txt-dim)">
+              Mobile-first PWA · Offline capable · Installable
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /page-settings -->
+
+  </main><!-- /main-content -->
+
+
+  <!-- ===================== BOTTOM NAVIGATION ===================== -->
+  <nav class="bottom-nav" id="bottom-nav">
+
+    <div class="nav-tab active" data-nav="home">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2.5" y="2.5"   width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="11.5" y="2.5"  width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="2.5" y="11.5"  width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="11.5" y="11.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      Dash
+    </div>
+
+    <div class="nav-tab" data-nav="alerts">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 3a5 5 0 0 1 5 5c0 3.5 1.5 5 1.5 5h-13S5 11.5 5 8a5 5 0 0 1 5-5z"
+              stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 16.5a2 2 0 0 0 4 0"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Alerts
+      <div class="nav-badge" id="alert-badge">3</div>
+    </div>
+
+    <div class="nav-tab" data-nav="datasources">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <ellipse cx="10" cy="5.5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M4 5.5V10c0 1.38 2.69 2.5 6 2.5S16 11.38 16 10V5.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M4 10v4.5C4 15.88 6.69 17 10 17s6-1.12 6-2.5V10" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      Sources
+    </div>
+
+    <div class="nav-tab" data-nav="users">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="7"  cy="7"  r="2.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M2 17c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="14.5" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M15 12c2 .4 4 1.6 4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Users
+    </div>
+
+    <div class="nav-tab" data-nav="settings">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.5 4.5l1 1M14.5 14.5l1 1M4.5 15.5l1-1M14.5 5.5l1-1"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Settings
+    </div>
+
+  </nav><!-- /bottom-nav -->
+
+
+  <!-- ===================== ADD DATA SOURCE MODAL ===================== -->
+  <div class="modal-overlay" id="ds-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Add Data Source</div>
+      <p style="font-size:13px;color:var(--txt-dim);margin-bottom:16px">
+        Choose the type of connection to configure
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+        <!-- DS type tiles -->
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">🌐</div>
+          <div>REST API</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">⚡</div>
+          <div>WebSocket</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">📊</div>
+          <div>InfluxDB</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">🐬</div>
+          <div>MySQL</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">🐘</div>
+          <div>PostgreSQL</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">📡</div>
+          <div>MQTT</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">🔴</div>
+          <div>Node-RED</div>
+        </div>
+        <div class="ds-type-tile" onclick="App.closeDSModal()">
+          <div style="font-size:24px">📋</div>
+          <div>Frappe</div>
+        </div>
+        <div class="ds-type-tile" style="border-color:rgba(0,200,255,0.3);background:rgba(0,200,255,0.05)"
+             onclick="App.closeDSModal()">
+          <div style="font-size:24px">🧪</div>
+          <div style="color:var(--blue)">Demo</div>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-full" onclick="App.closeDSModal()">Cancel</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Inline modal tile styles (small enough to keep here) -->
+<style>
+  .ds-type-tile {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--r);
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--anim);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--txt-base);
+  }
+  .ds-type-tile:hover {
+    border-color: var(--border-hi);
+    background: var(--bg-hover);
+    color: var(--txt-hi);
+    transform: translateY(-1px);
+  }
+  .ds-type-tile div:first-child { margin-bottom: 5px; }
+
+  /* Desktop: show menu btn */
+  @media (max-width: 1023px) {
+    #menu-btn { display: flex !important; }
+  }
+</style>
+
+<!-- ============================================================
+     SCRIPTS — load order matters
+     ============================================================ -->
+<script src="js/db.js"         defer></script>
+<script src="js/data.js"       defer></script>
+<script src="js/charts.js"     defer></script>
+<script src="js/widgets.js"    defer></script>
+<script src="js/dashboards.js" defer></script>
+<script src="js/router.js"     defer></script>
+<script src="js/app.js"        defer></script>
+
+<!-- Service Worker Registration -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg  => console.log('[SW] Registered:', reg.scope))
+        .catch(err => console.warn('[SW] Registration failed:', err));
+    });
+  }
+</script>
+
+</body>
+</html>
